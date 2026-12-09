@@ -1,0 +1,70 @@
+* TLV3201 push-pull comparator - behavioural macromodel
+* Written from TI datasheet SBOS561C (Electrical/Switching Characteristics,
+* VCC = 2.7 V and 5 V, TA = 25 C). Typical values are used; supply-dependent
+* quantities are interpolated linearly between the 2.7 V and 5 V tables and held
+* constant outside that span. No manufacturer model code is used.
+* Pins (SOT-23-5 / SC70-5 order): 1 OUT, 2 GND, 3 IN+, 4 IN-, 5 VCC
+* Parameter VOS: input offset (datasheet typical spread 1 mV; default 0)
+* Requires ngspice behavioural if/tanh functions (eSim default).
+.subckt TLV3201 OUT GND INP INN VCC params: VOS=0
+* ---------------------------------------------------------------- input
+CINP INP GND 2p
+CINN INN GND 2p
+CDIF INP INN 4p
+IBP INP GND 1p
+IBN INN GND 1p
+* supply-normalised interpolation coefficient: 0 at 2.7 V, 1 at 5 V
+BX x GND V=min(1,max(0,(V(VCC,GND)-2.7)/2.3))
+* CMRR 68 dB (2.7 V) to 70 dB (5 V), PSRR 85 dB, referred to mid-supply / 5 V
+BVD vd GND V=V(INP,INN)-VOS-(0.5*(V(INP,GND)+V(INN,GND))-0.5*V(VCC,GND))*(398.1u+V(x,GND)*(316.2u-398.1u))-(V(VCC,GND)-5)*56.2u
+* ------------------------------------------- hysteresis + overdrive delay
+* Clamped integrator: from -1 V it reaches 0 V after k/Vod (k fitted to the
+* 20 mV / 100 mV overdrive delays). Hysteresis 1.2 mV total via feedback of the
+* decision state s.
+BVE ve GND V=V(vd,GND)+1.2m*(V(s,GND)-0.5)
+BKUP kup GND V=1.25e-10+V(x,GND)*(1.0e-10-1.25e-10)
+BKDN kdn GND V=0.5e-10+V(x,GND)*(0.75e-10-0.5e-10)
+* smooth selection between the rising and falling branches (no if() at equilibrium)
+BWU wu GND V=0.5*(1+tanh(V(ve,GND)/20u))
+BINT GND m I=1n*V(ve,GND)*(V(wu,GND)/max(V(kup,GND),1e-12)*0.5*(1-tanh((V(m,GND)-1)/0.01))+(1-V(wu,GND))/max(V(kdn,GND),1e-12)*0.5*(1+tanh((V(m,GND)+1)/0.01)))
+CINT m GND 1n
+RINT m GND 1e6
+BS s GND V=0.5*(1+tanh(V(m,GND)/0.02))
+* ------------------------------------------------------- fixed delay
+* Slew stage: q moves 0->1 at constant rate; output switches when q = 0.5.
+* Internal delays (ns) chosen so total tpd matches the datasheet at 15 pF.
+BTUP tup GND V=38.3n+V(x,GND)*(40.2n-38.3n)
+BTDN tdn GND V=35.3n+V(x,GND)*(39.7n-35.3n)
+BWQ wq GND V=0.5*(1+tanh((V(s,GND)-V(q,GND))/0.01))
+BQ GND q I=1n*(V(wq,GND)*0.5/max(V(tup,GND),1e-10)+(1-V(wq,GND))*0.5/max(V(tdn,GND),1e-10))*tanh((V(s,GND)-V(q,GND))/0.02)
+CQ q GND 1n
+RQ q GND 1e9
+BO o GND V=0.5*(1+tanh((V(q,GND)-0.5)/0.01))
+* -------------------------------------------------------- edge shaping
+BTR taur GND V=1.83n+V(x,GND)*(0.99n-1.83n)
+BTF tauf GND V=2.00n+V(x,GND)*(1.29n-2.00n)
+BWE we GND V=0.5*(1+tanh((V(o,GND)-V(e,GND))/0.01))
+BE GND e I=1n*(V(o,GND)-V(e,GND))*(V(we,GND)/max(V(taur,GND),1e-11)+(1-V(we,GND))/max(V(tauf,GND),1e-11))
+CE e GND 1n
+RE e GND 1e9
+* ------------------------------------------------------- push-pull output
+* Typical 4 mA rail drops: VOH 210/120 mV, VOL 230/175 mV (2.7/5 V);
+* typical short-circuit current: source 21/60 mA, sink 19/48 mA.
+BILS ils GND V=21m+V(x,GND)*(60m-21m)
+BILK ilk GND V=19m+V(x,GND)*(48m-19m)
+BRS rs GND V=(0.210+V(x,GND)*(0.120-0.210))/(max(V(ils,GND),10m)*atanh(4m/max(V(ils,GND),10m)))
+BRK rk GND V=(0.230+V(x,GND)*(0.175-0.230))/(max(V(ilk,GND),10m)*atanh(4m/max(V(ilk,GND),10m)))
+* Command current toward the target VCC*e through a drive-dependent resistance,
+* limited to the short-circuit current; split smoothly into the part sourced
+* from VCC and the part sunk to GND (no shoot-through term).
+BRO ro GND V=V(e,GND)*max(V(rs,GND),1)+(1-V(e,GND))*max(V(rk,GND),1)
+BIL il GND V=V(e,GND)*max(V(ils,GND),1m)+(1-V(e,GND))*max(V(ilk,GND),1m)
+BIC ic GND V=max(V(il,GND),1m)*tanh((V(VCC,GND)*V(e,GND)-V(OUT,GND))/(max(V(ro,GND),1)*max(V(il,GND),1m)))
+BSRC VCC OUT I=0.5*(V(ic,GND)+sqrt(V(ic,GND)*V(ic,GND)+1e-14))
+BSNK OUT GND I=0.5*(sqrt(V(ic,GND)*V(ic,GND)+1e-14)-V(ic,GND))
+* numerical DC path for current-source loads (50 nA at 5 V, 0.1 % of IQ)
+ROLK OUT GND 1e8
+* ------------------------------------------------------- supply current
+* Quiescent current 36 uA (2.7 V) to 40 uA (5 V), extrapolated to 5.5 V.
+BIQ VCC GND I=(36u+(V(VCC,GND)-2.7)*(4u/2.3))*0.5*(1+tanh((V(VCC,GND)-1.5)/0.1))
+.ends TLV3201

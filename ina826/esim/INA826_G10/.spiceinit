@@ -1,0 +1,3 @@
+set filetype=ascii
+option temp=25
+.include "INA826_ESIM/INA826_ESIM.sub"

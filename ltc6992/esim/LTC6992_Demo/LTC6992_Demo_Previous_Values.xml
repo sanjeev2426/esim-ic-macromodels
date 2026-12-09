@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<KicadtoNgspice><source><v1 name="Source type">3.3</v1><v2 name="Source type">0.5</v2><v3 name="Source type">0</v3></source><model /><devicemodel /><subcircuit><x1><field>SubcircuitLibrary/LTC6992_1_R6</field></x1></subcircuit><analysis><tran><field1 name="Start Time">0</field1><field2 name="Step Time">0.00000002</field2><field3 name="Stop Time">0.0026</field3><field4 name="Start Combo">sec</field4><field5 name="Step Combo">sec</field5><field6 name="Stop Combo">sec</field6></tran></analysis></KicadtoNgspice>

@@ -1,0 +1,8 @@
+*.pyc
+*.raw
+__pycache__/
+ltc6992/results/
+ltc6992/results/*.txt
+ngs_*/
+opa320/sar/results/*.tmp
+plot_data*.txt

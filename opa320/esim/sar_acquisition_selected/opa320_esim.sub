@@ -1,0 +1,5 @@
+* Five-port adapter used by this project: +IN -IN V+ V- OUT
+.subckt opa320_esim inp inn vp vn out
+XCORE inp inn vp vn out OPA320
+.ends opa320_esim
+.include OPA320.sub

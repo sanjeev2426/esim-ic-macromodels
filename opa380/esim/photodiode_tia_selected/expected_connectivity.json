@@ -1,0 +1,61 @@
+{
+  "vcc": [
+    "vcc",
+    "0",
+    "5"
+  ],
+  "vref": [
+    "ref",
+    "0",
+    "2.5"
+  ],
+  "vbias": [
+    "vdet",
+    "ref",
+    "5"
+  ],
+  "vopt": [
+    "p_w",
+    "0",
+    "150n"
+  ],
+  "xpd": [
+    "sum",
+    "vdet",
+    "p_w",
+    "bpw34_eq"
+  ],
+  "xamp": [
+    "ref",
+    "sum",
+    "vcc",
+    "0",
+    "out",
+    "opa380_esim"
+  ],
+  "rf": [
+    "sum",
+    "out",
+    "1Meg"
+  ],
+  "cf": [
+    "sum",
+    "out",
+    "0.47p"
+  ],
+  "cstray": [
+    "sum",
+    "out",
+    "0.2p"
+  ],
+  "rl": [
+    "out",
+    "ref",
+    "2k"
+  ],
+  "cl": [
+    "out",
+    "ref",
+    "50p"
+  ]
+}

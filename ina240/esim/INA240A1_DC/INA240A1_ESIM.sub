@@ -1,0 +1,5 @@
+* eSim interface for the INA240A1 macromodel; pin order matches the project symbol.
+.subckt INA240A1_ESIM OUT INP INN REF1 REF2 VCC GND
+XCORE INP INN GND VCC REF2 REF1 OUT INA240A1
+.ends INA240A1_ESIM
+.include INA240A1.sub

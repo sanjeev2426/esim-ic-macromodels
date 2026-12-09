@@ -1,0 +1,18 @@
+{
+  "physical_pins": {
+    "1": "MOD",
+    "2": "GND",
+    "3": "SET",
+    "4": "DIV",
+    "5": "V+",
+    "6": "OUT"
+  },
+  "subcircuit_arguments": [
+    "MOD",
+    "GN",
+    "SET",
+    "DIV",
+    "VP",
+    "OUT"
+  ]
+}

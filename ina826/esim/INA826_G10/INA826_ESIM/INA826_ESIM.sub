@@ -1,0 +1,6 @@
+* eSim interface for the INA826 macromodel; port order matches the project symbol:
+* IN+ IN- RG+ RG- V+ V- OUT REF
+.subckt INA826_ESIM INP INN RGP RGM VDD VSS OUT REF
+XCORE INN RGM RGP VSS REF OUT VDD INP INA826
+.ends INA826_ESIM
+.include INA826.sub
